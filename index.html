@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pwani Mchangani – Exam Results</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 20px 16px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0a2a44, #1a5276);
+            color: #fff;
+            padding: 20px 28px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 6px 24px rgba(10, 42, 68, 0.30);
+        }
+        .header-left h1 {
+            font-weight: 700;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-left .subtitle {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .header-actions button {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .header-actions button:hover {
+            background: rgba(255, 255, 255, 0.30);
+            transform: translateY(-2px);
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0a2a44;
+            border-bottom: 2px solid #e9edf2;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card-title .badge {
+            background: #1a5276;
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px 24px;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+            color: #334155;
+        }
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border: 1.5px solid #dde3ea;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fafcff;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1a5276;
+            box-shadow: 0 0 0 4px rgba(26, 82, 118, 0.10);
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px 16px;
+            background: #f8fafc;
+            padding: 16px 18px;
+            border-radius: 12px;
+            border: 1px solid #eef2f6;
+            margin: 12px 0 18px;
+        }
+        .subject-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .subject-field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+        .subject-field input {
+            padding: 8px 12px;
+            border: 1.5px solid #dde3ea;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+            width: 100%;
+        }
+        .subject-field input:focus {
+            outline: none;
+            border-color: #1a5276;
+            box-shadow: 0 0 0 3px rgba(26, 82, 118, 0.10);
+        }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 32px;
+            background: #f1f6fb;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        .summary-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .summary-item .label {
+            font-weight: 500;
+            color: #475569;
+            font-size: 14px;
+        }
+        .summary-item .value {
+            font-weight: 700;
+            font-size: 20px;
+            color: #0a2a44;
+        }
+        .summary-item .value.grade {
+            background: #1a5276;
+            color: #fff;
+            padding: 2px 18px;
+            border-radius: 30px;
+            font-size: 18px;
+        }
+        .summary-item .value.position {
+            background: #d97706;
+            color: #fff;
+            padding: 2px 18px;
+            border-radius: 30px;
+            font-size: 18px;
+        }
+        .summary-item .value.passrank {
+            background: #0b7e4b;
+            color: #fff;
+            padding: 2px 18px;
+            border-radius: 30px;
+            font-size: 18px;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 2px solid #eef2f6;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #0a2a44;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #061d30;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #0b7e4b;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #08633b;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #b91c1c;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #991515;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #0a2a44;
+            border: 2px solid #dde3ea;
+        }
+        .btn-outline:hover {
+            background: #f1f6fb;
+            border-color: #0a2a44;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .filter-bar label {
+            font-weight: 500;
+            font-size: 14px;
+            color: #334155;
+        }
+        .filter-bar select {
+            padding: 8px 14px;
+            border: 1.5px solid #dde3ea;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1000px;
+        }
+        table thead {
+            background: #f1f6fb;
+        }
+        table th {
+            text-align: left;
+            padding: 10px 10px;
+            font-weight: 600;
+            color: #0a2a44;
+            border-bottom: 2px solid #dde3ea;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        table td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #eef2f6;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+        table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .grade-A {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .grade-B {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .grade-C {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .grade-D {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+        .grade-F {
+            background: #fecaca;
+            color: #991515;
+        }
+
+        .passrank-badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .pr-Distinction {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .pr-Credit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .pr-Pass {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .pr-Fail {
+            background: #fecaca;
+            color: #991515;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #94a3b8;
+        }
+        .empty-state .icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .avg-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #eef2f6;
+        }
+        .avg-section h4 {
+            font-size: 15px;
+            color: #0a2a44;
+            margin-bottom: 10px;
+        }
+        .avg-section table {
+            min-width: 400px;
+            font-size: 13px;
+        }
+        .avg-section table th {
+            background: #e9edf2;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 16px 0 4px;
+            color: #94a3b8;
+            font-size: 14px;
+            border-top: 1px solid #e9edf2;
+            margin-top: 6px;
+        }
+        .footer strong {
+            color: #1a5276;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 500;
+            font-size: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 999;
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .toast.success {
+            background: #0b7e4b;
+        }
+        .toast.error {
+            background: #b91c1c;
+        }
+        .toast.info {
+            background: #1a5276;
+        }
+
+        @media print {
+            .header-actions,
+            .action-bar,
+            .filter-bar,
+            .btn {
+                display: none !important;
+            }
+            .card {
+                border: 1px solid #ddd;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+            .header {
+                background: #0a2a44 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .grade-badge,
+            .passrank-badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .subjects-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                padding: 12px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .action-bar .btn {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+        }
+        @media (max-width: 500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .subjects-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            table {
+                font-size: 12px;
+                min-width: 750px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="header-left">
+                <h1>🏫 Pwani Mchangani Secondary School</h1>
+                <div class="subtitle">Examination Results System &bull; 2026</div>
+            </div>
+            <div class="header-actions">
+                <button onclick="printResults()">🖨️ Print</button>
+                <button onclick="downloadCSV()">📥 CSV</button>
+                <button onclick="downloadPDF()">📄 PDF</button>
+            </div>
+        </header>
+
+        <!-- Form Card -->
+        <div class="card" id="formCard">
+            <div class="card-title">✏️ Enter Student Results <span class="badge">New</span></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="classSelect">Class</label>
+                    <select id="classSelect" onchange="updateSubjectFields()">
+                        <option value="Form One B">Form One B</option>
+                        <option value="Form A">Form A</option>
+                        <option value="Form Three">Form Three</option>
+                        <option value="Form Four">Form Four</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" placeholder="e.g. John Doe" />
+                </div>
+                <div class="form-group">
+                    <label for="rollNumber">Roll Number</label>
+                    <input type="text" id="rollNumber" placeholder="e.g. 2024-001" />
+                </div>
+            </div>
+
+            <div class="subjects-grid" id="subjectsGrid"></div>
+
+            <div class="summary">
+                <div class="summary-item"><span class="label">📊 Total:</span><span class="value" id="totalMarks">0</span></div>
+                <div class="summary-item"><span class="label">📈 Average:</span><span class="value" id="percentageDisplay">0%</span></div>
+                <div class="summary-item"><span class="label">🏅 Grade:</span><span class="value grade" id="gradeDisplay">—</span></div>
+                <div class="summary-item"><span class="label">📌 Pass Rank:</span><span class="value passrank" id="passRankDisplay">—</span></div>
+                <div class="summary-item"><span class="label">🏆 Position:</span><span class="value position" id="positionDisplay">-</span></div>
+                <div class="summary-item" style="margin-left:auto;font-size:13px;color:#64748b;">Subjects: <strong id="subjectCount">0</strong></div>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="saveResult()">💾 Save</button>
+                <button class="btn btn-success" onclick="saveAndPrint()">🖨️ Save &amp; Print</button>
+                <button class="btn btn-outline" onclick="clearForm()">🗑️ Clear</button>
+                <button class="btn btn-danger" onclick="clearAllData()" style="margin-left:auto;">⚠️ Clear All</button>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="card">
+            <div class="card-title">
+                📋 Saved Results <span class="badge" id="resultCount">0</span>
+            </div>
+
+            <div class="filter-bar">
+                <label for="classFilter">Filter by class:</label>
+                <select id="classFilter" onchange="renderAll()">
+                    <option value="all">All Classes</option>
+                    <option value="Form One B">Form One B</option>
+                    <option value="Form A">Form A</option>
+                    <option value="Form Three">Form Three</option>
+                    <option value="Form Four">Form Four</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead id="resultsHead"></thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty-state">
+                <div class="icon">📭</div>
+                <p>No results saved. Enter marks and click <strong>Save</strong>.</p>
+            </div>
+
+            <div id="avgSection" class="avg-section" style="display:none;">
+                <h4>📊 Subject Averages (per Class)</h4>
+                <div class="table-wrap">
+                    <table id="avgTable">
+                        <thead id="avgHead"></thead>
+                        <tbody id="avgBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">&copy; <strong>Mr. Mmanga</strong> &bull; Pwani Mchangani Secondary School</div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SUBJECTS PER CLASS (Exactly as specified)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const SUBJECTS_BY_CLASS = {
+            'Form One B': ['Kiswahili', 'English', 'Geography', 'EDK', 'Math', 'HTM', 'History', 'Arabic', 'Business'],
+            'Form A': ['Kiswahili', 'English', 'Geography', 'EDK', 'Math', 'HTM', 'Business', 'Biology', 'Chemistry',
+                'Physics'
+            ],
+            'Form Three': ['English', 'Geography', 'EDK', 'Math', 'Civics', 'Arabic', 'History', 'Biology'],
+            'Form Four': ['English', 'Geography', 'EDK', 'Math', 'Civics', 'Arabic', 'History', 'Biology']
+        };
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  STATE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let results = [];
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  INIT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            updateSubjectFields();
+            renderAll();
+            updateSummary();
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SUBJECT FIELDS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateSubjectFields() {
+            const classVal = document.getElementById('classSelect').value;
+            const subjects = SUBJECTS_BY_CLASS[classVal] || [];
+            const grid = document.getElementById('subjectsGrid');
+            grid.innerHTML = '';
+            subjects.forEach(sub => {
+                const div = document.createElement('div');
+                div.className = 'subject-field';
+                div.innerHTML =
+                    `<label>${sub}</label><input type="number" class="sub-input" data-sub="${sub}" placeholder="0–100" min="0" max="100" value="" />`;
+                grid.appendChild(div);
+                const inp = div.querySelector('input');
+                inp.addEventListener('input', updateSummary);
+                inp.addEventListener('change', updateSummary);
+            });
+            document.getElementById('subjectCount').textContent = subjects.length;
+            updateSummary();
+        }
+
+        function getCurrentSubjects() {
+            const classVal = document.getElementById('classSelect').value;
+            return SUBJECTS_BY_CLASS[classVal] || [];
+        }
+
+        function getSubjectMarks() {
+            const subjects = getCurrentSubjects();
+            const data = {};
+            subjects.forEach(sub => {
+                const el = document.querySelector(`.sub-input[data-sub="${sub}"]`);
+                const val = parseFloat(el?.value) || 0;
+                data[sub] = Math.min(100, Math.max(0, val));
+            });
+            return data;
+        }
+
+        function getSubjectEntries() {
+            const marks = getSubjectMarks();
+            return getCurrentSubjects().map(name => ({ name, marks: marks[name] || 0 }));
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  GRADE & PASS RANK (Scale: 30 D, 45 C, 65 B, 75 A)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function calcGrade(pct) {
+            if (pct >= 75) return 'A';
+            if (pct >= 65) return 'B';
+            if (pct >= 45) return 'C';
+            if (pct >= 30) return 'D';
+            return 'F';
+        }
+
+        function calcPassRank(pct) {
+            if (pct >= 75) return 'Distinction';
+            if (pct >= 65) return 'Credit';
+            if (pct >= 30) return 'Pass';
+            return 'Fail';
+        }
+
+        function passRankClass(pr) {
+            if (pr === 'Distinction') return 'pr-Distinction';
+            if (pr === 'Credit') return 'pr-Credit';
+            if (pr === 'Pass') return 'pr-Pass';
+            return 'pr-Fail';
+        }
+
+        function gradeClass(g) { return 'grade-' + g; }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SUMMARY (Live Preview)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateSummary() {
+            const entries = getSubjectEntries();
+            const total = entries.reduce((sum, s) => sum + s.marks, 0);
+            const count = entries.length || 1;
+            const avg = total / count;
+            const grade = calcGrade(avg);
+            const passRank = calcPassRank(avg);
+
+            document.getElementById('totalMarks').textContent = total.toFixed(0);
+            document.getElementById('percentageDisplay').textContent = avg.toFixed(1) + '%';
+
+            const gEl = document.getElementById('gradeDisplay');
+            gEl.textContent = grade;
+            gEl.className = 'value grade';
+
+            const prEl = document.getElementById('passRankDisplay');
+            prEl.textContent = passRank;
+            prEl.className = 'value passrank';
+
+            // Live Position Preview
+            const classVal = document.getElementById('classSelect').value;
+            const existing = results.filter(r => r.class === classVal);
+            let higherCount = 0;
+            for (const r of existing) {
+                if (r.average > avg) higherCount++;
+            }
+            const potentialPos = higherCount + 1;
+            const posEl = document.getElementById('positionDisplay');
+            if (count > 0 && total > 0) {
+                posEl.textContent = potentialPos;
+                posEl.className = 'value position';
+            } else {
+                posEl.textContent = '-';
+                posEl.className = 'value position';
+            }
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SAVE / DELETE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function saveResult() {
+            const classVal = document.getElementById('classSelect').value;
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('rollNumber').value.trim();
+            if (!name) { showToast('Enter student name.', 'error'); return; }
+            if (!roll) { showToast('Enter roll number.', 'error'); return; }
+            const marks = getSubjectMarks();
+            const entries = getCurrentSubjects().map(sub => ({ name: sub, marks: marks[sub] || 0 }));
+            const total = entries.reduce((sum, s) => sum + s.marks, 0);
+            const count = entries.length || 1;
+            const avg = total / count;
+            const record = {
+                id: Date.now(),
+                class: classVal,
+                name,
+                roll,
+                subjects: entries,
+                total: Math.round(total),
+                average: Math.round(avg * 10) / 10,
+                grade: calcGrade(avg),
+                passRank: calcPassRank(avg),
+                date: new Date().toLocaleString()
+            };
+            results.push(record);
+            saveToStorage();
+            renderAll();
+            clearForm();
+            showToast(`✅ ${name} saved (${classVal})`, 'success');
+        }
+
+        function saveAndPrint() { saveResult();
+            setTimeout(printResults, 400); }
+
+        function deleteResult(id) {
+            if (!confirm('Delete this result?')) return;
+            results = results.filter(r => r.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast('🗑️ Deleted.', 'info');
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ Delete ALL saved results?')) return;
+            results = [];
+            saveToStorage();
+            renderAll();
+            showToast('All data cleared.', 'info');
+        }
+
+        function clearForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNumber').value = '';
+            document.querySelectorAll('.sub-input').forEach(inp => inp.value = '');
+            updateSummary();
+            document.getElementById('studentName').focus();
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RENDER (Table with Position, Pass Rank, Averages)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderAll() {
+            const filter = document.getElementById('classFilter').value;
+            let filtered = results;
+            if (filter !== 'all') filtered = results.filter(r => r.class === filter);
+
+            // ---- NUMERICAL RANK (Position) ----
+            // Group by class, sort by average descending, assign dense rank
+            const classGroups = {};
+            filtered.forEach(r => {
+                if (!classGroups[r.class]) classGroups[r.class] = [];
+                classGroups[r.class].push(r);
+            });
+            for (const cls in classGroups) {
+                const list = classGroups[cls];
+                list.sort((a, b) => b.average - a.average);
+                let rank = 1,
+                    prev = null,
+                    skip = 0;
+                list.forEach((r, idx) => {
+                    if (idx === 0) { r.position = 1;
+                        prev = r.average; return; }
+                    if (r.average === prev) { r.position = rank;
+                        skip++; } else { rank += skip + 1;
+                        skip = 0;
+                        r.position = rank;
+                        prev = r.average; }
+                });
+            }
+
+            const allSubjects = getUniqueSubjects(filtered);
+            const thead = document.getElementById('resultsHead');
+            const tbody = document.getElementById('resultsBody');
+            const empty = document.getElementById('emptyState');
+            const countBadge = document.getElementById('resultCount');
+            const avgSection = document.getElementById('avgSection');
+
+            countBadge.textContent = results.length;
+
+            if (filtered.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                avgSection.style.display = 'none';
+                return;
+            }
+            empty.style.display = 'none';
+            avgSection.style.display = 'block';
+
+            // Table Header
+            let h =
+            `<tr><th>Pos</th><th>Name</th><th>Roll</th><th>Class</th>`;
+            allSubjects.forEach(s => h += `<th>${s}</th>`);
+            h += `<th>Total</th><th>Avg %</th><th>Grade</th><th>Pass Rank</th><th style="text-align:center;">✕</th></tr>`;
+            thead.innerHTML = h;
+
+            // Table Body
+            let body = '';
+            filtered.forEach(r => {
+                const map = {};
+                r.subjects.forEach(s => map[s.name] = s.marks);
+                body +=
+                    `<tr><td><strong>${r.position || '-'}</strong></td><td><strong>${esc(r.name)}</strong></td><td>${esc(r.roll)}</td><td>${esc(r.class)}</td>`;
+                allSubjects.forEach(sub => {
+                    const val = map[sub] !== undefined ? map[sub] : '-';
+                    body += `<td>${val}</td>`;
+                });
+                body +=
+                    `<td><strong>${r.total}</strong></td><td>${r.average.toFixed(1)}%</td><td><span class="grade-badge ${gradeClass(r.grade)}">${r.grade}</span></td>`;
+                body +=
+                    `<td><span class="passrank-badge ${passRankClass(r.passRank)}">${r.passRank}</span></td>`;
+                body +=
+                    `<td style="text-align:center;"><button class="btn btn-danger" style="padding:2px 12px;font-size:12px;" onclick="deleteResult(${r.id})">✕</button></td></tr>`;
+            });
+            tbody.innerHTML = body;
+
+            // Subject Averages per Class
+            renderSubjectAverages();
+        }
+
+        function getUniqueSubjects(filtered) {
+            const set = new Set();
+            filtered.forEach(r => r.subjects.forEach(s => set.add(s.name)));
+            return Array.from(set).sort();
+        }
+
+        function renderSubjectAverages() {
+            const head = document.getElementById('avgHead');
+            const body = document.getElementById('avgBody');
+            const allSubjects = getUniqueSubjects(results);
+
+            if (results.length === 0 || allSubjects.length === 0) {
+                document.getElementById('avgSection').style.display = 'none';
+                return;
+            }
+
+            const classGroups = {};
+            results.forEach(r => {
+                if (!classGroups[r.class]) classGroups[r.class] = [];
+                classGroups[r.class].push(r);
+            });
+
+            let h = `<tr><th>Class</th>`;
+            allSubjects.forEach(s => h += `<th>${s}</th>`);
+            h += `</tr>`;
+            head.innerHTML = h;
+
+            let b = '';
+            for (const cls in classGroups) {
+                const students = classGroups[cls];
+                const count = students.length;
+                const sums = {};
+                allSubjects.forEach(s => sums[s] = 0);
+                students.forEach(r => r.subjects.forEach(s => { if (sums[s.name] !== undefined) sums[s.name] += s.marks; }));
+                b += `<tr><td><strong>${esc(cls)}</strong></td>`;
+                allSubjects.forEach(sub => {
+                    const avg = count > 0 ? (sums[sub] / count) : 0;
+                    b += `<td>${avg.toFixed(1)}</td>`;
+                });
+                b += `</tr>`;
+            }
+            body.innerHTML = b;
+            document.getElementById('avgSection').style.display = 'block';
+        }
+
+        function esc(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  STORAGE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function saveToStorage() {
+            localStorage.setItem('pwaniiResults', JSON.stringify(results));
+        }
+
+        function loadFromStorage() {
+            const data = localStorage.getItem('pwaniiResults');
+            if (data) try { results = JSON.parse(data); } catch (e) { results = []; }
+            else results = [];
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  PRINT / CSV / PDF
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function printResults() {
+            if (results.length === 0) { showToast('No results to print.', 'error'); return; }
+            window.print();
+        }
+
+        function downloadCSV() {
+            if (results.length === 0) { showToast('No results to export.', 'error'); return; }
+            const allSubjects = getUniqueSubjects(results);
+            let csv = '\uFEFF';
+            csv += 'Position,Name,Roll,Class,' + allSubjects.join(',') + ',Total,Average,Grade,Pass Rank,Date\n';
+            const sorted = [...results].sort((a, b) => a.class.localeCompare(b.class) || (a.position || 999) - (b.position ||
+                999));
+            sorted.forEach(r => {
+                const map = {};
+                r.subjects.forEach(s => map[s.name] = s.marks);
+                const row = allSubjects.map(s => map[s] !== undefined ? map[s] : '').join(',');
+                csv +=
+                    `${r.position || ''},"${r.name}","${r.roll}","${r.class}",${row},${r.total},${r.average.toFixed(1)},${r.grade},${r.passRank},"${r.date}"\n`;
+            });
+            // Averages
+            csv += '\n\nSubject Averages (per Class)\n';
+            const groups = {};
+            results.forEach(r => { if (!groups[r.class]) groups[r.class] = [];
+                groups[r.class].push(r); });
+            csv += 'Class,' + allSubjects.join(',') + '\n';
+            for (const cls in groups) {
+                const students = groups[cls];
+                const count = students.length;
+                const sums = {};
+                allSubjects.forEach(s => sums[s] = 0);
+                students.forEach(r => r.subjects.forEach(s => { if (sums[s.name] !== undefined) sums[s.name] += s.marks; }));
+                const row = allSubjects.map(s => (count > 0 ? (sums[s] / count) : 0).toFixed(1)).join(',');
+                csv += `"${cls}",${row}\n`;
+            }
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Pwani_Results_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('📥 CSV downloaded.', 'success');
+        }
+
+        function downloadPDF() {
+            if (results.length === 0) { showToast('No results to export.', 'error'); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4');
+            const pageW = 297,
+                margin = 14;
+            let y = 22;
+            const allSubjects = getUniqueSubjects(results);
+
+            doc.setFontSize(18);
+            doc.setTextColor('#0a2a44');
+            doc.text('🏫 Pwani Mchangani Secondary School', pageW / 2, y, { align: 'center' });
+            y += 7;
+            doc.setFontSize(12);
+            doc.text('Examination Results Report', pageW / 2, y, { align: 'center' });
+            y += 6;
+            doc.setFontSize(10);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, pageW / 2, y, { align: 'center' });
+            y += 12;
+
+            const colCount = 4 + allSubjects.length + 4; // Pos,Name,Roll,Class + subjects + Total,Avg,Grade,PassRank
+            const colW = (pageW - margin * 2) / colCount;
+
+            const drawTableHeader = () => {
+                doc.setFillColor('#f1f6fb');
+                doc.rect(margin, y - 4, pageW - margin * 2, 9, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor('#0a2a44');
+                doc.setFont('helvetica', 'bold');
+                let x = margin;
+                const hdrs = ['Pos', 'Name', 'Roll', 'Class', ...allSubjects, 'Total', 'Avg', 'Grade', 'Pass Rank'];
+                hdrs.forEach(h => { doc.text(h, x + 1, y + 2);
+                    x += colW; });
+                y += 10;
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor('#222');
+            };
+            drawTableHeader();
+
+            const sorted = [...results].sort((a, b) => a.class.localeCompare(b.class) || (a.position || 999) - (b.position ||
+                999));
+            sorted.forEach((r, idx) => {
+                if (y > 185) { doc.addPage();
+                    y = 20;
+                    drawTableHeader(); }
+                const map = {};
+                r.subjects.forEach(s => map[s.name] = s.marks);
+                let x = margin;
+                const data = [r.position || '', r.name, r.roll, r.class, ...allSubjects.map(s => map[s] !== undefined ? map[
+                    s] : '-'), r.total, r.average.toFixed(1) + '%', r.grade, r.passRank];
+                data.forEach((v, i) => {
+                    let disp = String(v);
+                    if (disp.length > 12) disp = disp.slice(0, 10) + '…';
+                    doc.text(disp, x + 1, y + 2);
+                    x += colW;
+                });
+                y += 8;
+                if (idx < sorted.length - 1) { doc.setDrawColor('#eef2f6');
+                    doc.line(margin, y - 2, pageW - margin, y - 2); }
+            });
+
+            // Averages
+            y += 8;
+            if (y > 180) { doc.addPage();
+                y = 20; }
+            doc.setFontSize(11);
+            doc.setTextColor('#0a2a44');
+            doc.text('Subject Averages (per Class)', margin, y);
+            y += 6;
+            doc.setFontSize(8);
+            const groups = {};
+            results.forEach(r => { if (!groups[r.class]) groups[r.class] = [];
+                groups[r.class].push(r); });
+            const avgCols = ['Class', ...allSubjects];
+            const avgW = (pageW - margin * 2) / avgCols.length;
+            doc.setFillColor('#e9edf2');
+            doc.rect(margin, y - 3, pageW - margin * 2, 7, 'F');
+            doc.setFont('helvetica', 'bold');
+            let ax = margin;
+            avgCols.forEach(h => { doc.text(h, ax + 1, y + 1);
+                ax += avgW; });
+            y += 8;
+            doc.setFont('helvetica', 'normal');
+            for (const cls in groups) {
+                if (y > 190) { doc.addPage();
+                    y = 20; }
+                const students = groups[cls];
+                const count = students.length;
+                const sums = {};
+                allSubjects.forEach(s => sums[s] = 0);
+                students.forEach(r => r.subjects.forEach(s => { if (sums[s.name] !== undefined) sums[s.name] += s.marks; }));
+                let ax2 = margin;
+                const row = [cls, ...allSubjects.map(s => (count > 0 ? (sums[s] / count) : 0).toFixed(1))];
+                row.forEach(v => { doc.text(String(v), ax2 + 1, y + 1);
+                    ax2 += avgW; });
+                y += 7;
+            }
+
+            const pages = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pages; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor('#94a3b8');
+                doc.text(`Page ${i} of ${pages}`, pageW / 2, 200, { align: 'center' });
+                doc.text('© Mr. Mmanga • Pwani Mchangani Secondary School', pageW / 2, 206, { align: 'center' });
+            }
+            doc.save(`Pwani_Results_${new Date().toISOString().slice(0,10)}.pdf`);
+            showToast('📄 PDF downloaded.', 'success');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  TOAST
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = 'toast ' + type + ' show';
+            clearTimeout(el._timeout);
+            el._timeout = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        // keyboard shortcut: Ctrl+Enter
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'Enter') { e.preventDefault();
+                saveResult(); }
+        });
+        document.addEventListener('input', e => {
+            if (e.target.closest('#formCard')) updateSummary();
+        });
+    </script>
+</body>
+</html>
